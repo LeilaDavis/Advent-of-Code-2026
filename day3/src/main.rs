@@ -1,4 +1,7 @@
-use std::{collections::HashMap, fs};
+use std::{
+    collections::{HashMap},
+    fs
+};
 
 fn main() {
     if let Ok(input_string) = fs::read_to_string("day3.txt") {
@@ -18,8 +21,7 @@ fn main() {
 
         // Keep track of bottom left and right corners that are needed to
         // complete squares - mark as true if found
-        let mut bottom_lefts_and_rights: HashMap<((usize, usize), (usize, usize)), bool> =
-            HashMap::new();
+        let mut bottom_lefts_and_rights: HashMap<((usize, usize), (usize, usize)), bool> = HashMap::new();
 
         // Go through each pair of squares
         // TODO simplify so you don't have to do all the checks
@@ -28,14 +30,8 @@ fn main() {
             for s in &squares_indices {
                 let top_right = *s;
 
-                // Same square or not in same row
-                if top_left == top_right || top_left.1 != top_right.1 {
-                    continue;
-                }
-
-                // Check if the squares are the right way around (aka if "top left" is actually
-                // left of "top right")
-                if top_right.0 > top_left.0 {
+                // Same square or not in same row or not right way around
+                if top_left == top_right || top_left.1 != top_right.1 || top_right.0 > top_left.0{
                     continue;
                 }
 
@@ -43,7 +39,9 @@ fn main() {
                 let distance = top_left.0 - top_right.0;
                 // Check if this is a bottom left and right pair that we need for an
                 // exising square, mark that pair as found if so
-                if bottom_lefts_and_rights.contains_key(&(top_left, top_right)) {
+                if bottom_lefts_and_rights
+                    .contains_key(&(top_left, top_right))
+                {
                     bottom_lefts_and_rights.insert((top_left, top_right), true);
                 }
                 // Keep going as two squares can be both TL, TR and also BL, BR of
@@ -59,7 +57,10 @@ fn main() {
         }
 
         // Count number of squares
-        let num_squares = bottom_lefts_and_rights.values().filter(|x| **x).count();
+        let num_squares = bottom_lefts_and_rights
+            .values()
+            .filter(|x| **x )
+            .count();
         println!("Part 1 answer: {}", num_squares);
     } else {
         println!("Failed: Couldn't read input from file")
