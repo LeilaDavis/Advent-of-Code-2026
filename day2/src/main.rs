@@ -1,4 +1,4 @@
-use std::{collections::HashMap, error, fmt::Error, fs, hash::Hash, str::Chars, thread::current};
+use std::{collections::HashMap, fs, str::Chars};
 
 static WAYPOINT_PATTERN: &str = "oygbvr";
 
@@ -22,12 +22,16 @@ fn distance_to_waypoint(source: char, destination: char) -> i32 {
     // New iterator, move to be at the source colour
     let mut new_iter = waypoint_iter.skip_while(|c| *c != source);
     // Check if we are already at the destination
-    if let Some(next_char) = new_iter.next() && next_char == destination {
+    if let Some(next_char) = new_iter.next()
+        && next_char == destination
+    {
         distance = 6;
-        return distance
+        return distance;
     }
     // Find distance to destination
-    while let Some(current_colour) = new_iter.next() && current_colour != destination {
+    while let Some(current_colour) = new_iter.next()
+        && current_colour != destination
+    {
         distance += 1;
     }
     distance
@@ -64,9 +68,9 @@ fn main() {
         let mut waypoint_cycle = WAYPOINT_PATTERN.chars().cycle();
         let mut instructions = input_string.chars();
         let mut distance = 0;
-        // Get next instruction
-        while let Some(current_colour) = instructions.next() {
-            // We always have to move by at least one, and if we're already there, 
+        // Go through all instructions
+        for current_colour in instructions.by_ref() {
+            // We always have to move by at least one, and if we're already there,
             // the below while loop won't get run.
             distance += 1;
             // Cycle through waypoint pattern until current colour reached,
@@ -74,30 +78,29 @@ fn main() {
             while waypoint_cycle.next() != Some(current_colour) {
                 distance += 1;
             }
-
         }
         println!("Part 1 Answer: {}", distance);
-    
+
         /* -------------------------------------------------------------------------- */
         /*                                   Part 2                                   */
         /* -------------------------------------------------------------------------- */
         // Reset instruction iterator
         instructions = input_string.chars();
-        // Get hash map representing how many times each colour appears in the instructions 
+        // Get hash map representing how many times each colour appears in the instructions
         let mut instruction_counts = count_colours(instructions);
         // Start at red
         let mut current_colour = 'r';
         // Will hold rearranged instruction sequence
         let mut chosen_sequence: Vec<char> = vec![];
         distance = 0;
-        // Repeat until no instructions are left: given current waypoint colour, find 
+        // Repeat until no instructions are left: given current waypoint colour, find
         // the next instruction that results in the robot moving the furthest distance,
         // add to distance total and sequence vector
         loop {
             // Get vector of all currently available colours
             let available_colours: Vec<_> = instruction_counts.keys().copied().collect();
             // If no available colours, leave loop:
-            if available_colours.len() == 0 {
+            if available_colours.is_empty() {
                 break;
             }
             // Get optimal next instruction and its distance
@@ -105,7 +108,7 @@ fn main() {
                 let (chosen_colour, colour_distance) = chosen_pair;
                 // Decrement chosen instruction
                 decrement_colour(chosen_colour, &mut instruction_counts);
-                // Update distance 
+                // Update distance
                 distance += colour_distance;
                 // Update current colour
                 current_colour = chosen_colour;
@@ -116,7 +119,10 @@ fn main() {
                 break;
             }
         }
-        println!("Part 2 instructions: {}", chosen_sequence.iter().cloned().collect::<String>());
+        println!(
+            "Part 2 instructions: {}",
+            chosen_sequence.iter().cloned().collect::<String>()
+        );
         println!("Part 2 Answer: {}", distance);
     } else {
         println!("Failed: Couldn't open input file")
